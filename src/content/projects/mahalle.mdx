@@ -6,7 +6,7 @@ featured: true
 order: 1
 cover:
   src: /assets/projects/mahalle-schaufenster.webp
-  alt: Das Schaufenster, MaHalle's public landing page — the masthead above a self-scrolling strip of six phone-shaped frames, one per section, each drawn live from today's content in its own colour
+  alt: Das Schaufenster, MaHalle's public landing page — the wordmark with the ladybird on its M above a self-scrolling strip of six phone-shaped frames, one per section, each drawn live from today's content in its own colour
   cloud: false
 screenshots:
   - src: /assets/projects/mahalle-forum.webp
@@ -14,8 +14,8 @@ screenshots:
     caption: das Forum at /forum — filter chips, the pinned Willkommen, the bell in the nav
     cloud: false
   - src: /assets/projects/mahalle-kalender.webp
-    alt: MaHalle's calendar in month view, with a coloured filter row for Kiez, public, market, culture, sport and private events, and a help card explaining click-and-drag date selection
-    caption: der Kalender — month view, filters across the top, one event live today
+    alt: MaHalle's calendar in month view on the read-only demo, with a coloured filter row of nine categories from Kiez and market to children, nature and learning, and a help card explaining click-and-drag date selection
+    caption: der Kalender, shot on the demo — month view, nine categories across the top
     cloud: false
   - src: /assets/projects/mahalle-kurier.webp
     alt: The Schillerkiez Kurier newsboard laid out as a newspaper front page, with a masthead, section and time-range filters, and the day's lead article
@@ -140,11 +140,11 @@ TTL.
 
 The notification center exists because members learned about replies
 by stumbling over them, and about moderation decisions not at all — a
-post simply disappeared. Nine events now fan out on write into a
+post simply disappeared. Ten events now fan out on write into a
 `notifications` collection: comments, every moderation decision
 including clean approvals and the strike number, official broadcasts,
-marketplace inquiries, `@mentions`, new blog and forum posts, moved
-events, and an admin-only `@alle` that reaches members active in the
+marketplace inquiries, `@mentions`, likes, new blog and forum posts,
+moved events, and an admin-only `@alle` that reaches members active in the
 last 90 days. Actor names are never stored, only ids joined at read
 time, so a deleted account reads "Ehemaliges Mitglied" retroactively.
 A TTL index expires everything after 90 days; the bell polls a count
@@ -154,6 +154,18 @@ place, everyone who answered or saved it gets a bell row — always; a
 flood brake silences only the push, because a brake that drops the
 message makes the app lie. A longer end time is not a move, even when
 it crosses midnight.
+
+Likes on comments arrived in late November, and with them a rule: a
+who-liked list never reaches a browser. Posts, comments and events
+hand out a count and whether you liked it yourself; the author learns
+who through the bell, which names the newest liker. Building that
+showed that posts and events had been sending the full list of
+liker ids with every answer since likes first existed. The first fix shaped the answer where
+the forum reads it. A second look at the commit found that a list
+request lets the browser name the fields it wants, and the list could
+still be asked for that way. It is now stripped where every item is
+fetched, whatever was asked for. Who is coming to an event still goes
+out, on purpose.
 
 The Kiez-Brief is shaped by a free mail tier of 100 mails per UTC
 day. An issue goes out in groups of 75, one per day, each group
@@ -187,6 +199,14 @@ caller showed what the callers had drifted into: edits of
 announcements and recommendations ran no moderation at all, and
 listings were checked on a different text than the page renders.
 
+The strike system had a gap of its own. An admin's posts skip the
+moderation check, but a member can still report them, and a rejected
+report counted as a strike against the author like any other. Three
+would have banned the platform's only admin. I found it by asking
+whether I collect strikes too, after a neighbour had reported one of
+my events to correct a detail. Admins no longer collect them: exempt
+at the front door has to mean exempt at the back.
+
 Handles arrived from one question — is there a uniqueness check on
 names? There wasn't; two members already shared one. Names may repeat,
 the handle is the identity, and a mention is resolved when the text is
@@ -200,7 +220,7 @@ moderation queue, mentions, reporting and strikes reused unchanged.
 Photos are shrunk in the browser to 1600 px before upload, because
 raw phone photos died at the edge with a 413 before any function
 could log it; every image route shares one 4 MB cap. The pure
-modules carry 84 test files.
+modules carry 90 test files.
 
 ## Reflection
 
@@ -277,7 +297,13 @@ carried a still-valid token. A gate on a path prefix gets probed
 against your own routes under it: the happy path, not only the
 blocked one. In November a lock file left by an interrupted run
 blocked the off-site code backup for twelve days while the hook only
-warned; it now clears a lock older than an hour.
+warned; it now clears a lock older than an hour. And one that
+looked like a different bug: the toast library injects its styles
+when it loads, and the client-side router drops whatever the next
+page's head lacks. After any in-app navigation every toast fell into
+the page flow and pushed the page down. It reached me as "share does
+nothing, the page jumps", and the share button was blamed first. A
+toast gets checked for where it sits now, not only for what it says.
 
 The platform launched for real in September: two Saturdays at an info
 stand on the Schillermarkt. Readiness was sized to the room, not the
