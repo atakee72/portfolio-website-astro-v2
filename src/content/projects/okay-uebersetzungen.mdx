@@ -10,8 +10,8 @@ cover:
   cloud: false
 screenshots:
   - src: /assets/projects/okay-uebersetzungen-wizard.webp
-    alt: Order page with a five-step wizard, step one asking which service is needed
-    caption: The order wizard, step one of five.
+    alt: Order wizard at step three of five — number of documents, an optional description, and a required upload zone for a photo or file
+    caption: The order wizard, step three — the document is required.
   - src: /assets/projects/okay-uebersetzungen-tr.webp
     alt: Turkish home page with the same layout and its own headline
     caption: The Turkish home page.
@@ -53,16 +53,38 @@ pages under `/tr/` for long-form copy, route-aware language switcher
 with `hreflang` alternates — now covering nearly every page.
 
 The intake flow is a single OrderWizard (service → languages →
-document description with file upload → phone-validated contact via
-`libphonenumber-js`). It used to end in a quote-or-order toggle; at
-the owner's request there is now one path, an order, with a mandatory
-acknowledgement of when work starts. Documents go through
-**Cloudflare R2** — EU bucket, 14-day signed links, 30-day auto-delete
-(the old Web3Forms direct-upload path was capped, returning HTTP 400
-on real files). The submit endpoint is gated by
-**Cloudflare Turnstile** — invisible, no cookies, so no consent
-needed. Uploads carry magic-byte validation and per-IP rate limits in
-**Cloudflare KV**.
+document upload → phone-validated contact via `libphonenumber-js`).
+It used to end in a quote-or-order toggle; at the owner's request
+there is now one path, an order, with a mandatory acknowledgement of
+when work starts. Since mid-November a translation order also needs
+the document itself: a price question without it can't be answered.
+Documents go through **Cloudflare R2** — EU bucket, 14-day signed
+links, 30-day auto-delete. The submit endpoint is gated by
+**Cloudflare Turnstile** — no cookies, so no consent needed. Uploads
+carry magic-byte validation and per-IP rate limits in
+**Cloudflare KV**; the old binary Word format is no longer accepted,
+because it can carry macros.
+
+Mandatory uploads from phones mean photos of certificates, many of
+them angled, glare-spotted or blurred. A vision model would judge
+that well, but these are identity documents, and sending them to a
+third party before the office has seen them was ruled out. So the
+check runs in the browser: a small page detector, served from the
+site's own origin, finds the four corners, and the wizard refuses
+tilted, cut-off, too-small, glaring or blurred pages with a hint for
+the retake. The thresholds come from 120 phone photos in a public
+dataset that carries an OCR score per photo, and they are lenient on
+purpose: a refused good photo costs a customer, a passed bad one
+costs one mail asking for another. On touch devices a scanner goes
+one step earlier — a rear-camera view that draws the page outline
+live, green when the framing would pass, red with the reason when it
+wouldn't. The camera image stays on the device.
+
+The office's side changed with the first real order. The mail was
+plain text with one long signed link per file, and on the office PC
+a click saved the file silently, which looked like nothing had
+happened. Now it has one button that opens one page per order, every
+document a row to view or download.
 
 The office map is a self-hosted PNG stitched from OSM tiles, not a
 live embed, so the contact page transfers zero data to a tile
@@ -71,7 +93,9 @@ provider.
 The site went live on the office's real domain on 3 November. DNS and
 mail stayed with the existing provider, so `www` is a CNAME and the
 bare domain forwards. The old site's `.htm` pages got redirects once
-Search Console showed them still being crawled.
+Search Console showed them still being crawled. Its first coverage
+report after the move showed no `hreflang` errors and no duplicates
+from the preview host; most pages were still in the crawl queue.
 
 Then the owner corrected the Turkish, page by page. The first rounds
 arrived as Word tables of old and new text. For the rest I built him
@@ -97,7 +121,10 @@ under that:
   cushion didn't help — which was the tell: the bug was in the audio
   pipeline, not in chunk timing. The cause was a forced sample rate on
   the output `AudioContext`; Firefox now runs it at the device's
-  native rate. Mobile stutter is better, not closed. And when a phone
+  native rate. Reports from otherwise clean calls put the one
+  remaining gap at the first reply, so the first two replies of a
+  call now start with a longer lead-in. Mobile stutter is better, not
+  closed. And when a phone
   dropped mid-call, the provider kept the dead connection and refused
   every resume; the client now backs off, then opens a fresh session
   and tells the model the history is gone.
@@ -110,6 +137,13 @@ under that:
   tests, so an owner's correction reaches the pages and both
   assistants in one pass. These endpoints spend money, so their
   limiter fails closed, unlike the form's.
+- **Order documents** are the one place customer files are served
+  back. The order page verifies every link again before listing it,
+  and viewing a file needs a different token from downloading it,
+  with a sandboxed response, so a customer's own upload link can
+  never become content shown on the site's origin. The page's record
+  holds the order reference and the file list — no name, phone or
+  e-mail.
 - **Observability** is Sentry, **EU-region** — but shaped to the
   privacy story. Server-side (Pages Functions) is unconditional and
   invisible to visitors. The browser-side reporter is **custom,
@@ -120,8 +154,8 @@ under that:
 Testing grew alongside the feature set — **Vitest**, Testing Library,
 jsdom, **Playwright**, an axe-core audit — plus **GitHub Actions CI**
 running install, `astro check`, tests, build on every PR and push,
-with **Dependabot** enabled. Thirty test files now, plus a harness
-outside CI that feeds synthetic speech into a fake microphone,
+with **Dependabot** enabled. Thirty-seven test files now, plus a
+harness outside CI that feeds synthetic speech into a fake microphone,
 records the assistant's reply and transcribes it.
 
 Self-hosted Inter / Manrope / Instrument Serif / Homemade Apple
@@ -131,11 +165,15 @@ and referrer/permissions protections, plus `Cross-Origin-Opener-Policy`.
 That last group needs care around a voice feature: `microphone=()` is
 the natural thing to write when you're locking everything down, and it
 disables `getUserMedia` across the whole site. It has to be
-`microphone=(self)`. The JSON-LD entity graph is
+`microphone=(self)`. The scanner needed the same for `camera`, and
+without WebAssembly allowed in the CSP the page detector fails
+quietly and every photo passes. The JSON-LD entity graph is
 `ProfessionalService` — a `LocalBusiness` subtype — plus `Person`,
 `FaqPage` and `DefinedTerm`, with fields emitted only where the data
 actually exists: `foundingDate` is there now that 1984 is confirmed,
-`vatID` stays out because the company has none. `llms.txt` and
+`vatID` stays out because the company has none. Since December it
+also names the office's verified Google Business Profile, as `sameAs`
+and `hasMap`. `llms.txt` and
 freshness signals round out the SEO/GEO program.
 
 ## Reflection
@@ -170,6 +208,19 @@ the rule is now once per conversation. A third was plain operations:
 one unescaped apostrophe in a Turkish string broke two deploys for
 twenty minutes while the site kept serving the previous build,
 because the host's failed builds send no mail.
+
+November added the mirror image: fixes that needed fixing. The
+form's mail service began refusing server-side submissions, so the
+order form sat behind a notice pointing to phone and e-mail for about
+a day and a half, until the sender of the new, EU-based service was
+verified. The new path builds the mail from text a customer typed, so
+it got strict the same night — only the site's own signed links, no
+line a customer could forge — and that filter then dropped the links
+of files with spaces, umlauts or Turkish letters in their names. The
+photo check did the same in small: on the first real phone photos it
+refused every tightly framed shot as cut off, because people fill the
+frame the way scanner apps taught them, while a clearly angled test
+photo passed. Both rules were re-tuned the same day.
 
 Privacy isn't a constraint you route around — it's a design that
 keeps working as the feature list grows, provided you can tell when
