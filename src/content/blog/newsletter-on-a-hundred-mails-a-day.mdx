@@ -1,6 +1,6 @@
 ---
 title: 'Groups of seventy-five: a members'' newsletter on a hundred mails a day'
-description: 'MaHalle''s weekly Kiez-Brief goes out on a free mail tier capped at 100 mails per UTC day, shared with login mails. The cap shaped the whole design: groups claimed in the database before a single send, a two-hour test copy, and a "view in browser" page that stores nothing.'
+description: 'Mahalle''s weekly Kiez-Brief goes out on a free mail tier capped at 100 mails per UTC day, shared with login mails. The cap shaped the whole design: groups claimed in the database before a single send, a two-hour test copy, and a "view in browser" page that stores nothing.'
 publishedAt: 2026-10-21
 updatedAt: 2026-11-16
 author:
@@ -21,7 +21,7 @@ stack:
 draft: false
 ---
 
-[MaHalle](/work/mahalle), the community platform I run for a Berlin neighbourhood, sends its members a weekly mail called the Kiez-Brief: the week's forum posts, new listings on the market, the team's announcements, next week's events. It is built automatically from what members already published, in the reader's language, and it goes out on Sunday. The constraint that shaped it is a free mail tier capped at **100 mails per UTC calendar day**, a quota the newsletter shares with every login and confirmation mail the platform sends. The membership was already past half of that when the first issue went out, and it is growing.
+[Mahalle](/work/mahalle), the community platform I run for a Berlin neighbourhood, sends its members a weekly mail called the Kiez-Brief: the week's forum posts, new listings on the market, the team's announcements, next week's events. It is built automatically from what members already published, in the reader's language, and it goes out on Sunday. The constraint that shaped it is a free mail tier capped at **100 mails per UTC calendar day**, a quota the newsletter shares with every login and confirmation mail the platform sends. The membership was already past half of that when the first issue went out, and it is growing.
 
 The design that came out of the cap is the subject of this post: an issue goes out in groups of 75, one group per quota day, and each group is claimed in the database with a conditional update before anything is sent, so two overlapping runs cannot mail the same people twice. Around that core sit three smaller decisions I'd make again anywhere: a test copy that reaches me two hours before the members' mail, a "view in browser" page that stores no copy of the mail, and an unsubscribe flow that survives mail scanners and my own clumsy clicks.
 
@@ -71,4 +71,4 @@ What the design deliberately does not have: a tracking pixel, so there are no op
 
 ---
 
-*MaHalle's full story is in the [case study](/work/mahalle). The cold-start post from the same month, on why the platform's serverless bill was never about traffic, is [here](/blog/serverless-cold-starts-were-the-bill).*
+*Mahalle's full story is in the [case study](/work/mahalle). The cold-start post from the same month, on why the platform's serverless bill was never about traffic, is [here](/blog/serverless-cold-starts-were-the-bill).*

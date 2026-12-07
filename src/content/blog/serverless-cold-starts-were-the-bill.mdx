@@ -21,7 +21,7 @@ stack:
 draft: false
 ---
 
-In October Vercel mailed me that [MaHalle](/work/mahalle), the community platform I run for a Berlin neighbourhood, had used about three quarters of its monthly free CPU allowance by day eleven of the billing cycle. Going over the line pauses the site. The platform serves roughly two thousand requests a day, which is not a number that should cost four CPU-hours a month, so something was wrong with the price per request, not the request count.
+In October Vercel mailed me that [Mahalle](/work/mahalle), the community platform I run for a Berlin neighbourhood, had used about three quarters of its monthly free CPU allowance by day eleven of the billing cycle. Going over the line pauses the site. The platform serves roughly two thousand requests a day, which is not a number that should cost four CPU-hours a month, so something was wrong with the price per request, not the request count.
 
 The short version: a warm request cost 5 to 40 milliseconds of CPU. The first request on a freshly started instance cost between 1.2 and 2.9 seconds, and almost none of that was the app's own code. It was Node resolving and compiling about a thousand small files out of `node_modules` on every cold start: the error tracker and the telemetry library underneath it, a date library imported through its barrel, the auth library and its token dependencies. Telling Vite to bundle those packages into the server chunks brought the first request down to about sixty files and 0.43 seconds on the landing page. A low-traffic server-rendered app on serverless pays for cold starts, not for traffic, and the fix is to make each cold start load less.
 
@@ -29,7 +29,7 @@ The short version: a warm request cost 5 to 40 milliseconds of CPU. The first re
 
 The per-route CPU view that would have pointed straight at the problem is a paid-plan feature, and the observability page on the free plan shows demo data. So the dashboard told me the total and nothing else. I had the total already; it was in the mail.
 
-What I could do instead was measure locally. MaHalle is an Astro app in server mode, and it builds equally well with the Node adapter as with the Vercel one. A production build running under plain Node on my own machine is the same code, the same module graph and the same cost structure, minus the platform. That is close enough to find a gap of two orders of magnitude between warm and cold.
+What I could do instead was measure locally. Mahalle is an Astro app in server mode, and it builds equally well with the Node adapter as with the Vercel one. A production build running under plain Node on my own machine is the same code, the same module graph and the same cost structure, minus the platform. That is close enough to find a gap of two orders of magnitude between warm and cold.
 
 ## Measuring a cold start in ten minutes
 
@@ -87,4 +87,4 @@ The broader lesson generalises past this app. A dependency's cost on serverless 
 
 ---
 
-*MaHalle's full story, including what the platform does for the people it serves, is in the [case study](/work/mahalle).*
+*Mahalle's full story, including what the platform does for the people it serves, is in the [case study](/work/mahalle).*
