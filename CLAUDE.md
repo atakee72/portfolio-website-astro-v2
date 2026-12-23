@@ -190,6 +190,9 @@ Same Playwright/sharp recipe as the blog (see SEO section), with three project-s
 ### Modify theme colors
 Edit `theme.extend.colors` in `tailwind.config.ts`.
 
+### Favicon
+Added 2026-12-24 (the site had none; every visit logged a 404). The source is `public/favicon.svg`: a viewfinder — four `paper` corner brackets and a `safelight` square on `ink`, square corners. `favicon.ico` (16/32/48) and `apple-touch-icon.png` (180) are rendered from it with sharp; the three `<link>` tags are in `BaseLayout.astro`. Its colours are a copy of the palette and won't follow `tailwind.config.ts`. If the SVG changes, re-render the other two.
+
 ### Update site URL (for sitemap/canonical)
 Edit `site:` in `astro.config.mjs`.
 
